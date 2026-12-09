@@ -83,63 +83,34 @@
       afterEquals = false;
     }
 
-    const api = {
-      inputDigit(digit) {
-        const d = String(digit);
-        if (!/^[0-9]$/.test(d)) {
-          return api;
+    return {
+      digit(d) {
+        const ch = String(d);
+        if (!/^[0-9]$/.test(ch)) {
+          return;
         }
         if (afterEquals) {
           accumulator = 0;
           pendingOperator = null;
-          entry = d;
+          entry = ch;
           entryActive = true;
           afterEquals = false;
-          return api;
+          return;
         }
         entryActive = true;
         if (entry === '0') {
-          entry = d;
+          entry = ch;
         } else {
-          entry += d;
+          entry += ch;
         }
-        return api;
       },
 
-      inputDecimal() {
-        if (afterEquals) {
-          accumulator = 0;
-          pendingOperator = null;
-          entry = '0.';
-          entryActive = true;
-          afterEquals = false;
-          return api;
+      operation(op) {
+        const allowed = ['+', '-', '*', '/'];
+        if (!allowed.includes(op)) {
+          return;
         }
-        entryActive = true;
-        if (!entry.includes('.')) {
-          entry = entry === '' || entry === '-' ? entry + '0.' : entry + '.';
-        }
-        return api;
-      },
-
-      add() {
-        setOperator('+');
-        return api;
-      },
-
-      subtract() {
-        setOperator('-');
-        return api;
-      },
-
-      multiply() {
-        setOperator('*');
-        return api;
-      },
-
-      divide() {
-        setOperator('/');
-        return api;
+        setOperator(op);
       },
 
       equals() {
@@ -153,7 +124,6 @@
         entry = '';
         entryActive = false;
         afterEquals = true;
-        return api;
       },
 
       clear() {
@@ -162,15 +132,12 @@
         entry = '';
         entryActive = false;
         afterEquals = false;
-        return api;
       },
 
       getDisplay() {
         return displayValue();
       },
     };
-
-    return api;
   }
 
   global.CalcEngine = {
