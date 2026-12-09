@@ -1,6 +1,10 @@
 'use strict';
 
 (function (global) {
+  const HISTORY_KEY = 'calc-auto-history';
+  const MEMORY_KEY = 'calc-auto-memory';
+  const MAX_HISTORY = 50;
+
   function applyOp(op, a, b) {
     switch (op) {
       case '+':
@@ -52,13 +56,85 @@
     return core.length;
   }
 
-  function createEngine() {
+  function opToSymbol(op) {
+    if (op === '*') return '×';
+    if (op === '/') return '÷';
+    return op;
+  }
+
+  function loadJsonArray(key) {
+    try {
+      if (typeof localStorage === 'undefined') {
+        return [];
+      }
+      const raw = localStorage.getItem(key);
+      if (!raw) {
+        return [];
+      }
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function loadMemory(key) {
+    try {
+      if (typeof localStorage === 'undefined') {
+        return 0;
+      }
+      const raw = localStorage.getItem(key);
+      if (raw === null || raw === '') {
+        return 0;
+      }
+      const n = parseFloat(raw);
+      return Number.isNaN(n) ? 0 : n;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function createEngine(options) {
+    const persist = !!(options && options.persist === true);
+
     let accumulator = 0;
     let pendingOperator = null;
     let entry = '';
     let entryActive = false;
     let afterEquals = false;
     let errorState = false;
+    let memory = 0;
+    let history = [];
+
+    if (persist) {
+      history = loadJsonArray(HISTORY_KEY).slice(-MAX_HISTORY);
+      memory = loadMemory(MEMORY_KEY);
+    }
+
+    function saveHistory() {
+      if (!persist || typeof localStorage === 'undefined') {
+        return;
+      }
+      try {
+        localStorage.setItem(
+          HISTORY_KEY,
+          JSON.stringify(history.slice(-MAX_HISTORY))
+        );
+      } catch (e) {
+        /* ignore */
+      }
+    }
+
+    function saveMemory() {
+      if (!persist || typeof localStorage === 'undefined') {
+        return;
+      }
+      try {
+        localStorage.setItem(MEMORY_KEY, String(memory));
+      } catch (e) {
+        /* ignore */
+      }
+    }
 
     function enterError() {
       errorState = true;
@@ -142,6 +218,44 @@
       entryActive = false;
       afterEquals = false;
       errorState = false;
+    }
+
+    function recordHistory(expression, result) {
+      if (!persist) {
+        return;
+      }
+      const item = {
+        expression: String(expression),
+        result: String(result),
+        timestamp: Date.now(),
+      };
+      history.push(item);
+      if (history.length > MAX_HISTORY) {
+        history = history.slice(-MAX_HISTORY);
+      }
+      saveHistory();
+    }
+
+    function currentDisplayNumber() {
+      if (errorState) {
+        return NaN;
+      }
+      return readOperand();
+    }
+
+    function memoryAdjust(delta) {
+      if (errorState) {
+        return;
+      }
+      const value = currentDisplayNumber();
+      if (Number.isNaN(value)) {
+        return;
+      }
+      memory += delta;
+      if (Object.is(memory, -0)) {
+        memory = 0;
+      }
+      saveMemory();
     }
 
     return {
@@ -253,12 +367,20 @@
         if (errorState) {
           return;
         }
+        let expression = '';
+        const hadPending = pendingOperator !== null;
+
         if (pendingOperator !== null) {
+          const left = accumulator;
           const value = readOperand();
           if (Number.isNaN(value)) {
             enterError();
             return;
           }
+          expression =
+            formatDisplay(left) +
+            opToSymbol(pendingOperator) +
+            formatDisplay(value);
           accumulator = applyOp(pendingOperator, accumulator, value);
           if (Number.isNaN(accumulator) || !Number.isFinite(accumulator)) {
             enterError();
@@ -271,7 +393,16 @@
             return;
           }
           accumulator = value;
+          expression = formatDisplay(value);
+        } else {
+          expression = formatDisplay(accumulator);
         }
+
+        const resultStr = formatDisplay(accumulator);
+        if (hadPending || entryActive || entry !== '') {
+          recordHistory(expression, resultStr);
+        }
+
         pendingOperator = null;
         entry = '';
         entryActive = false;
@@ -308,6 +439,48 @@
       getDisplay() {
         return displayValue();
       },
+
+      getHistory() {
+        return history.slice();
+      },
+
+      clearHistory() {
+        history = [];
+        saveHistory();
+      },
+
+      memoryClear() {
+        memory = 0;
+        saveMemory();
+      },
+
+      memoryRecall() {
+        if (errorState) {
+          return;
+        }
+        accumulator = memory;
+        pendingOperator = null;
+        entry = '';
+        entryActive = false;
+        afterEquals = true;
+        errorState = false;
+      },
+
+      memoryAdd() {
+        memoryAdjust(currentDisplayNumber());
+      },
+
+      memoryPlus() {
+        this.memoryAdd();
+      },
+
+      memorySubtract() {
+        memoryAdjust(-currentDisplayNumber());
+      },
+
+      memoryMinus() {
+        this.memorySubtract();
+      },
     };
   }
 
@@ -316,7 +489,7 @@
   };
 
   function bindCalculatorUi() {
-    const engine = global.CalcEngine.create();
+    const engine = global.CalcEngine.create({ persist: true });
     const displayEl =
       document.querySelector('[data-display]') ||
       document.getElementById('display') ||
@@ -324,9 +497,31 @@
       document.querySelector('.display') ||
       document.querySelector('output');
 
+    const historyListEl =
+      document.getElementById('history-list') ||
+      document.querySelector('[data-history]') ||
+      (document.querySelector('[aria-label="Calculation history"]') &&
+        document.querySelector(
+          '[aria-label="Calculation history"] ol, [aria-label="Calculation history"] ul'
+        ));
+
     function refreshDisplay() {
       if (displayEl) {
         displayEl.textContent = engine.getDisplay();
+      }
+    }
+
+    function refreshHistoryList() {
+      if (!historyListEl) {
+        return;
+      }
+      const items = engine.getHistory();
+      historyListEl.innerHTML = '';
+      for (let i = items.length - 1; i >= 0; i--) {
+        const item = items[i];
+        const li = document.createElement('li');
+        li.textContent = item.expression + ' = ' + item.result;
+        historyListEl.appendChild(li);
       }
     }
 
@@ -364,13 +559,38 @@
       return textMap[text] || text;
     }
 
+    function handleMemoryKey(key) {
+      if (key === 'MC') {
+        engine.memoryClear();
+        return true;
+      }
+      if (key === 'MR') {
+        engine.memoryRecall();
+        return true;
+      }
+      if (key === 'M+') {
+        engine.memoryAdd();
+        return true;
+      }
+      if (key === 'M-') {
+        engine.memorySubtract();
+        return true;
+      }
+      return false;
+    }
+
     function handleInput(key) {
+      if (handleMemoryKey(key)) {
+        refreshDisplay();
+        return;
+      }
       if (/^[0-9]$/.test(key)) {
         engine.digit(key);
       } else if (key === '+' || key === '-' || key === '*' || key === '/') {
         engine.operation(key);
       } else if (key === '=') {
         engine.equals();
+        refreshHistoryList();
       } else if (key === 'C' || key === 'c') {
         engine.clear();
       } else if (key === 'Backspace') {
@@ -386,10 +606,27 @@
     }
 
     document.querySelectorAll('button, [role="button"]').forEach((btn) => {
+      if (
+        btn.id === 'clear-history' ||
+        btn.hasAttribute('data-clear-history')
+      ) {
+        return;
+      }
       btn.addEventListener('click', () => {
         handleInput(resolveKeyFromButton(btn));
       });
     });
+
+    document
+      .querySelectorAll(
+        '#clear-history, [data-clear-history], button[aria-label="Clear history"]'
+      )
+      .forEach((btn) => {
+        btn.addEventListener('click', () => {
+          engine.clearHistory();
+          refreshHistoryList();
+        });
+      });
 
     function onKeydown(ev) {
       let key = null;
@@ -425,6 +662,7 @@
     };
 
     refreshDisplay();
+    refreshHistoryList();
   }
 
   if (typeof document !== 'undefined') {
