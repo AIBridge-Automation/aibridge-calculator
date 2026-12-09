@@ -535,10 +535,16 @@
         divide: '/',
         equals: '=',
         clear: 'C',
+        'clear all': 'C',
         backspace: 'Backspace',
         decimal: '.',
+        'decimal point': '.',
         percent: '%',
         negate: '±',
+        'memory clear': 'MC',
+        'memory recall': 'MR',
+        'memory add': 'M+',
+        'memory subtract': 'M-',
       };
       if (label && labelMap[label]) {
         return labelMap[label];
