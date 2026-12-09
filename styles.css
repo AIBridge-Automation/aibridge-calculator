@@ -16,7 +16,7 @@ body {
 }
 
 .calculator {
-  width: min(100%, 320px);
+  width: min(100%, 360px);
   padding: 1.25rem;
   background: #2b3038;
   border-radius: 1rem;
@@ -39,6 +39,23 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.memory {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.key-mem {
+  min-height: 2.5rem;
+  font-size: 0.95rem;
+  background: #35404d;
+}
+
+.key-mem:hover {
+  background: #455260;
 }
 
 .keypad {
@@ -95,4 +112,59 @@ body {
 
 .key-zero {
   grid-column: span 1;
+}
+
+.history-panel {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #3d4450;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.history-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #b8bcc4;
+}
+
+.history-clear {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  background: #4a3f5c;
+  color: #f5f7fa;
+}
+
+.history-clear:hover {
+  background: #5c4f70;
+}
+
+.history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 10rem;
+  overflow-y: auto;
+  font-size: 0.8rem;
+  color: #c4c8d0;
+}
+
+.history-list li {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #3d4450;
+}
+
+.history-list li:last-child {
+  border-bottom: none;
 }
