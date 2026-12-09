@@ -135,6 +135,15 @@
       }
     }
 
+    function resetClear() {
+      accumulator = 0;
+      pendingOperator = null;
+      entry = '';
+      entryActive = false;
+      afterEquals = false;
+      errorState = false;
+    }
+
     return {
       digit(d) {
         const ch = String(d);
@@ -270,17 +279,12 @@
       },
 
       clear() {
-        accumulator = 0;
-        pendingOperator = null;
-        entry = '';
-        entryActive = false;
-        afterEquals = false;
-        errorState = false;
+        resetClear();
       },
 
       backspace() {
         if (errorState) {
-          clear();
+          resetClear();
           return;
         }
         if (afterEquals) {
