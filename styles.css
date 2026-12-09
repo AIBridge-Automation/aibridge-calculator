@@ -1,0 +1,98 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: #1a1d23;
+  color: #e8eaed;
+}
+
+.calculator {
+  width: min(100%, 320px);
+  padding: 1.25rem;
+  background: #2b3038;
+  border-radius: 1rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.display {
+  display: block;
+  width: 100%;
+  min-height: 3.5rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  font-size: 2.25rem;
+  font-weight: 500;
+  text-align: right;
+  background: #13161a;
+  border: 1px solid #3d4450;
+  border-radius: 0.5rem;
+  color: #f5f7fa;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.key {
+  min-height: 3rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: #3d4450;
+  color: #f5f7fa;
+  transition: background 0.15s ease, transform 0.05s ease;
+}
+
+.key:hover {
+  background: #4a5260;
+}
+
+.key:active {
+  transform: scale(0.97);
+}
+
+.key-fn {
+  background: #4a3f5c;
+  font-size: 1rem;
+}
+
+.key-fn:hover {
+  background: #5c4f70;
+}
+
+.key-op {
+  background: #3d5a80;
+}
+
+.key-op:hover {
+  background: #4a6d99;
+}
+
+.key-equals {
+  grid-row: span 1;
+  background: #2d6a4f;
+}
+
+.key-equals:hover {
+  background: #40916c;
+}
+
+.key-zero {
+  grid-column: span 2;
+}
