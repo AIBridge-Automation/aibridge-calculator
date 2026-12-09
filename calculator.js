@@ -458,12 +458,9 @@
         if (errorState) {
           return;
         }
-        accumulator = memory;
-        pendingOperator = null;
-        entry = '';
-        entryActive = false;
-        afterEquals = true;
-        errorState = false;
+        entry = formatDisplay(memory);
+        entryActive = true;
+        afterEquals = false;
       },
 
       memoryAdd() {
