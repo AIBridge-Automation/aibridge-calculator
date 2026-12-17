@@ -535,10 +535,16 @@
         divide: '/',
         equals: '=',
         clear: 'C',
+        'clear all': 'C',
         backspace: 'Backspace',
         decimal: '.',
+        'decimal point': '.',
         percent: '%',
         negate: '±',
+        'memory clear': 'MC',
+        'memory recall': 'MR',
+        'memory add': 'M+',
+        'memory subtract': 'M-',
       };
       if (label && labelMap[label]) {
         return labelMap[label];
@@ -625,7 +631,25 @@
         });
       });
 
+    function isCalculatorControl(el) {
+      if (!el || el === document.body || el === document.documentElement) {
+        return false;
+      }
+      if (el.tagName === 'BUTTON') {
+        return true;
+      }
+      return el.getAttribute('role') === 'button';
+    }
+
     function onKeydown(ev) {
+      const active = document.activeElement;
+      if (
+        isCalculatorControl(active) &&
+        (ev.key === 'Enter' || ev.key === ' ')
+      ) {
+        return;
+      }
+
       let key = null;
       if (ev.key === 'Escape' || ev.key === 'c' || ev.key === 'C') {
         key = 'C';

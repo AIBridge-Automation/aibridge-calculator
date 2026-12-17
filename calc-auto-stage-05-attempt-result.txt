@@ -1,0 +1,34 @@
+AIBridge Calculator CALC-05 Presentation and accessibility attempt: Corrective
+Independent tests: FAIL
+Cursor exit code: 0
+Implementation present: YES
+File SHA256 index.html: DBBB97BB478AB323A80059CACF0A079B7528A63300D8AF5A625E80795CED067C
+File SHA256 styles.css: 688916265F7DBF50BD0CD9D839E50E77C5D176AE510C33D0B69B402F9569FFB9
+File SHA256 calculator.js: 6A9E3C71CA20318763DE96A97BB5FAE52ACD309CFB0090844A5FAF94BDC715C4
+Time UTC: 2026-12-17T02:40:00.475Z
+Test transcript:
+PASS engine module loads
+PASS addition
+PASS subtraction
+PASS multiplication
+PASS division
+PASS immediate execution order
+PASS page load clean
+PASS keypad and display present
+PASS mouse input sequencing
+PASS keyboard input sequencing
+PASS decimal entry
+PASS negative numbers
+PASS percentage contexts
+PASS backspace and clear
+PASS display precision
+PASS divide by zero recoverable
+PASS history records calculations
+PASS history persists reload
+PASS history clearable
+PASS memory mc mr mplus mminus
+PASS clear active preserves history memory
+PASS responsive desktop 1440
+PASS responsive mobile 390
+PASS accessible controls
+INDEPENDENT TESTS FAIL: visible keyboard focus : Enter on focused digit '7' expected display '7', got '0' (do not override focused-button activation)
