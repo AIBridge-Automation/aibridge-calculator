@@ -165,7 +165,8 @@ body {
   background: #4d5a6a;
 }
 
-.key:focus {
+.key:focus:not(:focus-visible),
+.history-clear:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -220,10 +221,6 @@ body {
 
 .history-clear:active {
   background: #675879;
-}
-
-.history-clear:focus {
-  outline: none;
 }
 
 .history-list {
